@@ -6,6 +6,8 @@ A collection of practical web development projects built while learning and impr
 
 ### 1. AI Logic-Based Sector Analyzer
 
+[**Live Demo**](https://ravikumar01-eng.github.io/projects/) · [**View Source Code**](https://github.com/ravikumar01-eng/projects)
+
 A responsive, dark-themed dashboard that evaluates a sector using user-provided ratings and a weighted, rule-based scoring system.
 
 **Features**
