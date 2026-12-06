@@ -342,10 +342,27 @@
     }
 
     function getValue(input) {
-      return clamp(Number(input.value) || 0, 1, 10);
+      return Number(input.value);
+    }
+
+    function isValidInput(input) {
+      const value = input.value.trim();
+      return value !== "" && Number.isFinite(Number(value)) &&
+        Number(value) >= 1 && Number(value) <= 10;
     }
 
     function analyzeSector() {
+      const inputs = [demand, growth, competition, automation, startupCost];
+      const invalidInput = inputs.find(input => !isValidInput(input));
+
+      if (invalidInput) {
+        summaryEl.textContent =
+          "Please enter a valid number from 1 to 10 in every scoring field.";
+        invalidInput.focus();
+        invalidInput.reportValidity();
+        return;
+      }
+
       const sector = sectorName.value.trim() || "Unnamed Sector";
 
       const d = getValue(demand);
@@ -360,8 +377,10 @@
       const competitionScore = (11 - c) * 12;
       const costScore = (11 - s) * 10;
 
+      // The original weighted total ranges from 80 to 800.
+      // Dividing by 8 converts it to a 10–100 score.
       const finalScore = Math.round(
-        demandScore + growthScore + automationScore + competitionScore + costScore
+        (demandScore + growthScore + automationScore + competitionScore + costScore) / 8
       );
 
       let rating = "";
@@ -397,13 +416,25 @@
       ratingEl.style.color =
         colorClass === "good" ? "var(--good)" : colorClass === "mid" ? "var(--mid)" : "var(--bad)";
 
-      summaryEl.innerHTML = `
-        <strong>${sector}</strong> scored <strong>${finalScore}/100</strong>.
-        ${recommendation}${extraNote}
-        <br><br>
-        <strong>Logic used:</strong> higher demand, stronger growth, higher automation potential,
-        lower competition, and lower startup cost increase the score.
-      `;
+      summaryEl.replaceChildren();
+
+      const sectorStrong = document.createElement("strong");
+      sectorStrong.textContent = sector;
+      summaryEl.append(sectorStrong, " scored ");
+
+      const scoreStrong = document.createElement("strong");
+      scoreStrong.textContent = finalScore + "/100";
+      summaryEl.append(scoreStrong, ". ", recommendation, extraNote);
+
+      summaryEl.append(document.createElement("br"), document.createElement("br"));
+
+      const logicStrong = document.createElement("strong");
+      logicStrong.textContent = "Logic used:";
+      summaryEl.append(
+        logicStrong,
+        " higher demand, stronger growth, higher automation potential, " +
+        "lower competition, and lower startup cost increase the score."
+      );
     }
 
     function resetForm() {
@@ -419,8 +450,9 @@
       scoreEl.style.color = "var(--text)";
       ratingEl.textContent = "No analysis yet";
       ratingEl.style.color = "var(--text)";
-      summaryEl.innerHTML =
-        'Fill the form and click <strong>Analyze Sector</strong> to see the result.';
+      summaryEl.replaceChildren(
+        "Fill the form and click Analyze Sector to see the result."
+      );
     }
 
     analyzeBtn.addEventListener("click", analyzeSector);
